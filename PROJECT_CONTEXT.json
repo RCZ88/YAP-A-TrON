@@ -1,0 +1,158 @@
+{
+  "project_name": "YAP-A-TrON",
+  "project_description": "Voice AI Workspace - Desktop application for rapid capture and AI-driven structuring of spontaneous ideas, todos, and project notes from voice recordings or manual text input",
+  "technology_stack": {
+    "backend": "FastAPI (Python 3.12+), SQLite",
+    "ai_engine": "OpenAI Whisper (transcription), OpenRouter API (LLM)",
+    "frontend": "Vanilla JavaScript (Module Pattern), Tailwind CSS",
+    "desktop_shell": "Electron",
+    "database": "Convex (cloud) with SQLite fallback"
+  },
+  "recent_work_completed": [
+    {
+      "issue": "500 Internal Server Error when accessing project by ID",
+      "root_cause": "Convex backend expected project_id as number (v.float64) but frontend was passing string-based Convex _id (e.g., 'k17ew53vdv1q13gx6etz4jpqan828ww7')",
+      "solution": "Updated Convex schema to accept v.union(v.string(), v.number()) for project_id fields, added getProjectById/updateProjectById/deleteProjectById functions, updated database_convex.py to use new endpoints",
+      "files_modified": [
+        "convex/schema.ts",
+        "convex/projects.ts",
+        "convex/todos.ts",
+        "convex/ideas.ts",
+        "convex/transcripts.ts",
+        "convex/session_results.ts",
+        "convex/notes.ts",
+        "database_convex.py",
+        "app_api.py"
+      ]
+    },
+    {
+      "issue": "Project detail page missing all data (ideas, sessions, attachments, todos)",
+      "root_cause": "API endpoints had type mismatch - expected Optional[int] for project_id query parameters but Convex uses string IDs",
+      "solution": "Updated API endpoint type annotations from Optional[int] to Optional[str] for get_ideas_api, get_transcripts_api, _ensure_project_description, and Form endpoints",
+      "files_modified": [
+        "app_api.py"
+      ]
+    },
+    {
+      "issue": "Convex data missing project_id relationships - sessions/transcripts not linked to projects",
+      "root_cause": "During migration from SQLite to Convex, project_id was stored as legacy SQLite integers (6, 7) but queries used Convex string _ids. Data existed but relationships were broken.",
+      "solution": "Created migration script (tools/migrate_convex_project_ids.py) that maps legacy_id to Convex _id and updates all transcripts, session_results, ideas, and todos with correct string project_id references",
+      "files_created": [
+        "tools/migrate_convex_project_ids.py"
+      ],
+      "files_modified": [
+        "convex/transcripts.ts (added updateTranscript mutation)",
+        "convex/ideas.ts (updated updateIdea to accept project_id)",
+        "convex/todos.ts (updated updateTodo to accept project_id)",
+        "database_convex.py (added update_transcript function)"
+      ],
+      "migration_results": {
+        "transcripts_updated": 14,
+        "session_results_updated": 14,
+        "ideas_updated": 5,
+        "todos_updated": 23
+      }
+    },
+    {
+      "issue": "Long load times with no visual feedback when fetching data from Convex",
+      "root_cause": "No loading indicators implemented for database operations",
+      "solution": "Added skeleton loading animations with shimmer effect for all data-loading functions",
+      "files_modified": [
+        "frontend/styles.css (added .skeleton, .loading-spinner, @keyframes)",
+        "frontend/app.js (added loading states to Ideas.load, Todos.load, Projects.openDetail, Projects.loadOverview, Projects.loadSessions, Projects.loadAttachments, Projects.load)"
+      ]
+    },
+    {
+      "issue": "Project detail page showing all todos instead of project-specific todos",
+      "root_cause": "Frontend API.getTodos() was using general /api/v1/todos?project_id=... endpoint which wasn't properly filtering",
+      "solution": "Updated API.getTodos() to use project-specific endpoint /api/v1/projects/{project_id}/todos when pId is provided, fixed Todos.load() null check logic",
+      "files_modified": [
+        "frontend/app.js"
+      ]
+    }
+  ],
+  "key_api_endpoints": {
+    "projects": {
+      "GET /api/v1/projects": "Get all projects",
+      "GET /api/v1/projects/{id}": "Get project with stats",
+      "POST /api/v1/projects": "Create project",
+      "PATCH /api/v1/projects/{id}": "Update project",
+      "GET /api/v1/projects/{id}/todos": "Get project-specific todos",
+      "GET /api/v1/projects/{id}/ideas": "Get project-specific ideas",
+      "GET /api/v1/projects/{id}/sessions": "Get project-specific sessions"
+    },
+    "todos": {
+      "GET /api/v1/todos?project_id=&status=": "Get todos with optional filters",
+      "POST /api/v1/todos": "Create todo",
+      "POST /api/v1/todos/{id}/toggle": "Toggle todo completion",
+      "DELETE /api/v1/todos/{id}": "Delete todo"
+    },
+    "ideas": {
+      "GET /api/v1/ideas?project_id=": "Get ideas with optional project filter",
+      "POST /api/v1/ideas": "Create idea"
+    },
+    "processing": {
+      "POST /api/v1/process": "Process audio file with LLM",
+      "POST /api/v1/process_text": "Process manual text with LLM"
+    }
+  },
+  "convex_schema_notes": {
+    "project_id_fields": "All use v.optional(v.union(v.string(), v.number())) to support both legacy SQLite integers and Convex string _ids",
+    "legacy_id_field": "Most tables have legacy_id: v.optional(v.number()) for storing original SQLite autoincrement IDs",
+    "indexes": "Tables use by_project_created index [project_id, created_at] for efficient project filtering",
+    "important_tables": [
+      "projects",
+      "ideas",
+      "todos",
+      "transcripts",
+      "session_results",
+      "notes",
+      "tags",
+      "prompts"
+    ]
+  },
+  "database_migration_status": {
+    "sqlite_path": "./productivity.db",
+    "convex_url_env": "CONVEX_URL",
+    "migration_script": "tools/migrate_convex_project_ids.py",
+    "data_integrity": "Verified - all project_id references now use Convex string _ids"
+  },
+  "frontend_architecture": {
+    "pattern": "Module Pattern with centralized state management",
+    "key_modules": [
+      "State - Centralized state",
+      "Config - App configuration",
+      "Utils - Helper functions",
+      "API - Fetch-based API client",
+      "UI - DOM manipulation, view switching",
+      "Projects - Project management",
+      "Ideas - Ideas management",
+      "Todos - Todos management",
+      "Sessions - Session management",
+      "CoverFlow - 3D project selector"
+    ],
+    "styling": "Tailwind CSS + custom CSS in styles.css with retro-industrial theme (obsidian green, brass, amber glow)"
+  },
+  "known_issues": [],
+  "next_recommended_tasks": [
+    "Add error handling for failed API requests with user-friendly messages",
+    "Implement real-time sync between multiple windows/tabs",
+    "Add pagination for large todo/idea lists",
+    "Implement search functionality across projects",
+    "Add export functionality for session data"
+  ],
+  "environment_variables": {
+    "required": [
+      "OPENROUTER_API_KEY",
+      "CONVEX_URL"
+    ],
+    "optional": [
+      "SQLITE_PATH (defaults to ./productivity.db)"
+    ]
+  },
+  "how_to_run": {
+    "development": "npm run electron:start (starts Electron + FastAPI backend on port 8002)",
+    "backend_only": "python -m uvicorn app_api:app --host 127.0.0.1 --port 8002",
+    "convex_deploy": "npx convex dev (deploys schema and functions to Convex cloud)"
+  }
+}

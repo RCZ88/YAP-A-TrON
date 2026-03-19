@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>YAP-A-TrON Manual Entry Terminal</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Space+Mono:wght@400;700&family=Syne:wght@800&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="/static/styles.css"/>
+    <link rel="stylesheet" href="/static/system-log-styles.css"/>
+    <!-- Markdown rendering libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    <style type="text/tailwindcss">
+        :root {
+            --obsidian-green: #0a1a15;
+            --cream: #f5f5e9;
+            --brass: #b5a48b;
+            --brass-dark: #8c7b64;
+            --amber-glow: #ffb000;
+            --glow: rgba(245, 245, 233, 0.15);
+            --patent-line: rgba(181, 164, 139, 0.08);
+        }
+        body {
+            background-color: var(--obsidian-green);
+            color: var(--cream);
+            font-family: "Cormorant Garamond", serif;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
+        }
+        .display-font {
+            font-family: "Syne", sans-serif;
+            text-transform: uppercase;
+            letter-spacing: -0.06em;
+        }
+        .industrial-title {
+            font-family: "Bebas Neue", sans-serif;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, #f5f5e9 0%, #b5a48b 50%, #f5f5e9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        .mono-font {
+            font-family: "Space Mono", monospace;
+        }
+        .amber-terminal {
+            background: #1a1200;
+            box-shadow: inset 0 0 40px rgba(0,0,0,1), 0 0 15px rgba(255, 176, 0, 0.1);
+            border: 12px solid #141414;
+        }
+        .amber-text {
+            color: var(--amber-glow);
+            text-shadow: 0 0 8px rgba(255, 176, 0, 0.6);
+        }
+        .carriage-lever {
+            background: linear-gradient(to right, #7a7a7a, #333);
+            width: 12px;
+            height: 120px;
+            border-radius: 4px;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.5);
+        }
+        .patent-bg {
+            background-image: 
+                linear-gradient(var(--patent-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--patent-line) 1px, transparent 1px);
+            background-size: 100px 100px;
+        }
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.04;
+            background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuC7jgRolXEBM85ZdvX58ATlWMZ49AswRC6Y0sMuuCbgP3yTUdHJhDXwmpcD31b9gAaiZk_t-hH1Em3flZSn9gIa7E6ch4X4gRGKN5lgUEmTV_4MIb0Npq39VKW6_kxFP97VgWd0Ji38H3kd-kH-cexA9i7sZJQUymRIDW98GYXSBTlL_BDNMoJ5lJA124Iu57RakdJgITxps0eBATQLUWBDkwSOrfktaOZH0mZ14w7AgIPDQQeSLTloxDBBDPAphDOQ2luQxAWMw0c3);
+            z-index: 50;
+        }
+        .nameplate-border {
+            border: 1px solid var(--brass);
+            position: relative;
+            padding: 1.5rem 2.5rem;
+        }
+        .toggle-switch {
+            width: 40px;
+            height: 20px;
+            background: #111;
+            border: 1px solid var(--brass-dark);
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+        }
+        .toggle-knob {
+            width: 14px;
+            height: 14px;
+            background: var(--brass);
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+        }
+        .toggle-active .toggle-knob {
+            left: 22px;
+        }
+        .grain, .patent-bg, .diagram-overlay {
+            pointer-events: none;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        @keyframes progress-glow {
+            0%, 100% { box-shadow: 0 0 12px rgba(181,164,139,0.4); }
+            50% { box-shadow: 0 0 20px rgba(181,164,139,0.6), 0 0 30px rgba(245,245,233,0.3); }
+        }
+        .processing-active .stage-item[data-stage] {
+            opacity: 0.4;
+        }
+        .processing-active .stage-item.active {
+            opacity: 1;
+        }
+        .processing-active .stage-item.active .stage-icon {
+            animation: pulse-icon 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-icon {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="selection:bg-[var(--brass)] selection:text-[var(--obsidian-green)]">
+
+<!-- Background Elements -->
+<div class="fixed inset-0 z-0 pointer-events-none">
+    <div class="grain absolute inset-0"></div>
+    <div class="patent-bg absolute inset-0 opacity-40"></div>
+    <div class="diagram-overlay absolute -top-20 -left-20 border-dashed opacity-20"></div>
+    <div class="diagram-overlay absolute top-1/2 -right-40 border-double opacity-10"></div>
+</div>
+
+<!-- App Shell: Main Content + Right System Log Panel -->
+<div id="app-shell">
+    <!-- Main Content Area -->
+    <div id="main-content">
+        <header id="main-header" class="app-header py-6 px-6 md:px-12 lg:px-20 flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center border-b border-[var(--brass)]/20 header-layout">
+            <div class="flex items-center gap-6 flex-wrap">
+            <div class="mono-font text-[10px] uppercase tracking-[0.4em] opacity-50 bg-[var(--brass)]/10 px-3 py-1 border border-[var(--brass)]/20 cursor-pointer transition-all duration-300 hover:opacity-80 hover:bg-[var(--brass)]/20" id="home-navigator">
+                Model: Y-A-P Series 01
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[var(--brass)] text-sm">settings_backup_restore</span>
+                <span class="mono-font text-[10px] uppercase tracking-widest opacity-40">Reel Loaded</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <label for="view-selector" class="mono-font text-[10px] uppercase tracking-[0.3em] opacity-40">Input</label>
+            <select id="view-selector" class="mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent">
+                <option value="record">Input</option>
+                <option value="ideas">Ideas</option>
+                <option value="todos">Todos</option>
+                <option value="projects">Projects</option>
+                <option value="attachments">Attachments</option>
+                <option value="transcripts">Transcripts</option>
+                <option value="prompts">Prompts</option>
+            </select>
+            <button id="header-hide-btn" class="header-hide-btn" title="Hide Header">
+                <span class="material-symbols-outlined text-xl">keyboard_arrow_up</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Header Show Button -->
+    <button id="header-show-btn" class="header-show-btn" title="Show Header">
+        <span class="material-symbols-outlined text-xl">keyboard_arrow_down</span>
+    </button>
+
+    <main class="flex-1 flex flex-col pb-10 overflow-hidden">
+        <div id="record-view" class="hidden flex-1 flex flex-col">
+            <div id="project-selector-container" class="hidden">
+                <!-- Overlay/Blur Background -->
+                <div id="project-selector-overlay" class="absolute inset-0"></div>
+
+                <div class="flex flex-col items-center justify-center relative z-[110]">
+                    <label class="mono-font text-[10px] uppercase tracking-[0.3em] opacity-50 mb-4 block text-center">Select Project Module</label>
+
+                    <!-- Hidden select for state management/sync -->
+                    <select id="project-select" class="hidden"></select>
+
+                    <!-- Cover Flow Container (Vertical) -->
+                    <div class="project-coverflow" id="project-coverflow">
+                        <div class="coverflow-track" id="coverflow-track">
+                            <!-- Project cards will be injected here by JS -->
+                        </div>
+
+                        <!-- Navigation Controls (Vertical Levers) -->
+                        <div class="coverflow-nav">
+                            <button class="nav-lever" id="coverflow-prev" title="Scroll Up">
+                                <span class="material-symbols-outlined">keyboard_arrow_up</span>
+                            </button>
+                            <button class="nav-lever" id="coverflow-next" title="Scroll Down">
+                                <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-6 mt-8">
+                        <button id="create-project-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-6 py-3 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all">+ Initialize New Project</button>
+                        <p class="modal-close-hint">Press ESC or click empty space to close</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center mb-16">
+                <div class="relative">
+                    <div class="absolute -top-12 left-0 mono-font text-[9px] uppercase tracking-[0.4em] text-[var(--brass)] opacity-60">
+                        SIGNAL_INTEGRATION_MODULE // REF. 044
+                    </div>
+                    <div class="nameplate-border bg-black/20 backdrop-blur-sm">
+                        <div class="flex flex-col items-center gap-1">
+                            <div class="mono-font text-[10px] uppercase tracking-[0.8em] opacity-40 mb-2">Scientific Instrument</div>
+                            <h1 class="industrial-title text-6xl md:text-7xl lg:text-8xl font-bold leading-none select-none">YAP-A-TrON</h1>
+                            <div class="flex justify-between w-full mt-4 pt-4 border-t border-[var(--brass)]/30">
+                                <span class="mono-font text-[9px] uppercase tracking-widest text-[var(--brass)]">UNIT ID: 099-YAP</span>
+                                <span class="mono-font text-[9px] uppercase tracking-widest opacity-50">CALIBRATED: 1978.04</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8 mb-14 items-center justify-center w-full">
+                <!-- Left Panel + Main Input Area (Grouped & Centered) -->
+                <div class="flex flex-col lg:flex-row gap-8 items-center justify-center">
+                    <!-- Mode Toggle & Tape Reel -->
+                    <div id="record-left-panel" class="w-full lg:w-56 flex flex-col gap-8 flex-shrink-0">
+                    <div class="flex flex-col gap-4 p-4 border border-[var(--brass)]/20 bg-black/20">
+                        <div class="flex items-center justify-between group cursor-pointer" id="toggle-voice-mode">
+                            <span class="mono-font text-[10px] uppercase tracking-widest opacity-60 transition-opacity" id="voice-label">Voice</span>
+                            <div class="toggle-switch" id="voice-toggle-switch"><div class="toggle-knob"></div></div>
+                        </div>
+                        <div class="flex items-center justify-between group cursor-pointer" id="toggle-manual-mode">
+                            <span class="mono-font text-[10px] uppercase tracking-widest text-[var(--brass)] transition-colors" id="manual-label">Manual</span>
+                            <div class="toggle-switch" id="manual-toggle-switch"><div class="toggle-knob"></div></div>
+                        </div>
+                    </div>
+
+                    <div id="magnetic-storage-unit" class="magnetic-storage-card w-full aspect-square rounded flex flex-col items-center justify-center relative group">
+                        <div class="storage-slot-overlay"></div>
+                        <div class="storage-status-light"></div>
+                        
+                        <div class="cassette-screw tl"></div>
+                        <div class="cassette-screw tr"></div>
+                        <div class="cassette-screw bl"></div>
+                        <div class="cassette-screw br"></div>
+                        
+                        <div class="cassette-window w-4/5 h-24">
+                            <div class="tape-reel left"></div>
+                            <div class="tape-reel right"></div>
+                        </div>
+                        
+                        <div class="mt-4 px-3 w-full overflow-hidden text-center">
+                            <div id="loaded-project-id" class="mono-font text-[7px] uppercase tracking-widest text-[var(--brass)] opacity-40 mb-1">NO_PROJECT</div>
+                            <div id="loaded-project-name" class="mono-font text-[9px] uppercase tracking-tighter truncate">Magnetic Storage 01</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Input Area (Switchable) -->
+                <div class="w-auto min-w-0">
+                    <!-- Voice View -->
+                    <div id="voice-input-container" class="flex flex-col lg:flex-row items-center justify-center gap-8">
+                        <div class="flex-shrink-0">
+                            <div class="flex flex-col gap-2 mb-4">
+                                <span class="mono-font text-[10px] uppercase tracking-[0.4em] opacity-40">Acoustic Signal Timer</span>
+                                <div class="h-[1px] w-32 bg-[var(--brass)]/30"></div>
+                            </div>
+                            <div id="duration-display" class="mono-font text-8xl md:text-[9rem] font-bold tracking-tighter text-[var(--cream)] drop-shadow-[0_0_40px_rgba(245,245,233,0.08)]">
+                                00:00<span class="text-4xl align-top opacity-30 ml-2">00</span>
+                            </div>
+                            <div class="mt-4 flex gap-4 opacity-30">
+                                <div class="px-2 py-0.5 border border-[var(--brass)] mono-font text-[8px]">REC_STNDBY</div>
+                                <div class="px-2 py-0.5 border border-[var(--brass)] mono-font text-[8px]">CLOCK_EXT</div>
+                            </div>
+                        </div>
+
+                        <div class="relative flex-shrink-0 flex flex-col items-center gap-4">
+                            <div class="absolute -inset-12 bg-[var(--glow)] rounded-full blur-3xl opacity-30"></div>
+                            <button id="record-btn" class="brass-dial w-48 h-48 rounded-full flex items-center justify-center relative z-10 group transition-transform duration-500 hover:rotate-12">
+                                <div class="absolute inset-3 border border-black/10 rounded-full"></div>
+                                <div class="absolute inset-0 rounded-full border-t-2 border-white/10"></div>
+                                <div class="w-1.5 h-10 bg-black/30 rounded-full absolute top-6 transform origin-bottom"></div>
+                                <span id="record-icon" class="material-symbols-outlined text-[var(--obsidian-green)] text-6xl font-extralight group-active:scale-90 transition-transform">graphic_eq</span>
+                            </button>
+                            
+                            <!-- Pause/Resume Button -->
+                            <button id="pause-resume-btn" class="brass-dial w-16 h-16 rounded-full flex items-center justify-center relative z-10 hidden group transition-transform duration-300 hover:scale-110">
+                                <span id="pause-icon" class="material-symbols-outlined text-[var(--obsidian-green)] text-3xl font-light">pause</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Paused Indicator -->
+                        <div id="paused-indicator" class="hidden flex items-center gap-2 px-4 py-2 border border-[var(--brass)]/40 bg-[var(--brass)]/10 rounded">
+                            <span class="material-symbols-outlined text-[var(--brass)] text-sm">pause_circle</span>
+                            <span class="mono-font text-[8px] uppercase tracking-[0.3em] text-[var(--brass)]">Paused</span>
+                        </div>
+
+                        <div id="wave-container" class="flex-shrink-0 flex items-end justify-center h-40 gap-1.5 pb-4 hidden">
+                            <div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div><div class="sound-bar w-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Manual View (Amber Terminal) -->
+                    <div id="manual-input-container" class="hidden relative w-full">
+                        <!-- Font Size Controls (Right Side) -->
+                        <div class="absolute -right-16 top-0 flex flex-col gap-4 items-center z-20">
+                            <button id="font-size-increase-btn" class="w-8 h-8 rounded-full bg-zinc-800 border-2 border-zinc-700 flex items-center justify-center group-hover:bg-zinc-700 transition-colors cursor-pointer" title="Increase Text Size">
+                                <span class="material-symbols-outlined text-lg text-zinc-400 group-hover:text-[#ffb000]">add</span>
+                            </button>
+                            <button id="font-size-decrease-btn" class="w-8 h-8 rounded-full bg-zinc-800 border-2 border-zinc-700 flex items-center justify-center group-hover:bg-zinc-700 transition-colors cursor-pointer" title="Decrease Text Size">
+                                <span class="material-symbols-outlined text-lg text-zinc-400 group-hover:text-[#ffb000]">remove</span>
+                            </button>
+                            <div class="mono-font text-[8px] uppercase rotate-90 mt-4 opacity-30">Text Size</div>
+                        </div>
+                        
+                        <div class="amber-terminal min-h-[480px] w-[90vw] max-w-5xl mx-auto p-8 md:p-12 relative">
+                            <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]"></div>
+                            <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none" style="background: repeating-linear-gradient(0deg, transparent, transparent 2px, #000 3px);"></div>
+                            <div class="relative z-10 mono-font amber-text leading-relaxed flex flex-col" style="height: 400px;">
+                                <div class="mb-4 opacity-40 text-sm flex justify-between items-center flex-shrink-0">
+                                    <span>YAP-A-TrON OS v4.2.0 // MANUAL_BUFFER_READY...</span>
+                                    <span class="text-[10px] opacity-60"><span id="manual-word-count">0</span> WORDS</span>
+                                </div>
+                                <div class="mb-6 flex gap-2 items-center flex-shrink-0">
+                                    <span class="px-2 py-0.5 border border-[#ffb000]/40 text-[10px]">AUTH_OK</span>
+                                    <span class="px-2 py-0.5 border border-[#ffb000]/40 text-[10px]">TERMINAL_ACTIVE</span>
+                                </div>
+                                <div class="flex gap-4 flex-1 overflow-hidden min-h-0">
+                                    <span class="opacity-50 select-none flex-shrink-0 pt-2">&gt;</span>
+                                    <div class="flex-1 overflow-y-auto pr-2 min-w-0 max-w-full" id="manual-text-scroll-container" style="min-height: 0;">
+                                        <textarea id="manual-text-input" class="w-full outline-none appearance-none bg-transparent amber-text caret-[#ffb000] border-none p-0 m-0 resize-none overflow-hidden" placeholder="ENTER SIGNAL DATA..." style="min-height: 280px; max-height: 400px; field-sizing: content; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; max-width: 100%;"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex flex-col gap-3">
+                            <!-- Action buttons row -->
+                            <div class="flex justify-end items-center gap-2">
+                                <button id="manual-copy-btn" class="mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-1 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-sm">content_copy</span> COPY
+                                </button>
+                                <button id="manual-clear-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-1 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 opacity-60">Clear</button>
+                                <button id="manual-confirm-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-1 border border-[#ffb000]/40 bg-[#ffb000]/10 amber-text hover:bg-[#ffb000]/20 transition-all opacity-40 cursor-not-allowed" disabled>
+                                    <span class="material-symbols-outlined text-xs align-text-bottom mr-1">play_arrow</span>Process
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            <!-- Processing Stages Container - Modern Material Design 3 -->
+            <div id="processing-stages" class="hidden max-w-4xl mx-auto mb-8">
+                <div class="relative overflow-hidden rounded-2xl shadow-2xl" style="background: linear-gradient(135deg, rgba(10,26,21,0.95) 0%, rgba(13,31,24,0.9) 100%); border: 1px solid rgba(181,164,139,0.15); box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 60px rgba(181,164,139,0.05);">
+                    <!-- Animated Background Gradient -->
+                    <div class="absolute inset-0 opacity-5" style="background: linear-gradient(90deg, transparent 0%, rgba(181,164,139,0.3) 50%, transparent 100%); animation: shimmer 2s infinite;"></div>
+                    
+                    <!-- Header with Modern Layout -->
+                    <div class="relative flex items-center gap-4 px-8 py-6 border-b border-[var(--brass)]/10">
+                        <!-- Circular Progress Indicator -->
+                        <div class="relative w-14 h-14 flex-shrink-0">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                <!-- Background Circle -->
+                                <circle cx="18" cy="18" r="16" fill="none" stroke="rgba(181,164,139,0.1)" stroke-width="3"/>
+                                <!-- Progress Circle -->
+                                <circle id="processing-circular-progress" cx="18" cy="18" r="16" fill="none" stroke="url(#gradient)" stroke-width="3" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100" class="transition-all duration-500"/>
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#b5a48b"/>
+                                        <stop offset="100%" stop-color="#f5f5e9"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <!-- Center Icon -->
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span id="processing-center-icon" class="material-symbols-outlined text-xl text-[var(--brass)] animate-pulse">auto_awesome</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Title Section -->
+                        <div class="flex-1 min-w-0">
+                            <h3 class="display-font text-xl font-bold text-[var(--cream)] tracking-tight">PROCESSING SIGNAL</h3>
+                            <p id="processing-subtitle" class="mono-font text-[10px] uppercase tracking-[0.25em] text-[var(--brass)]/70 mt-1">Analyzing your input</p>
+                            <!-- Modern Linear Progress Bar -->
+                            <div class="mt-3 h-1.5 bg-[var(--brass)]/10 rounded-full overflow-hidden">
+                                <div id="processing-progress-bar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%; background: linear-gradient(90deg, #b5a48b 0%, #f5f5e9 100%); box-shadow: 0 0 12px rgba(181,164,139,0.4);"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Cancel Button -->
+                        <button id="processing-cancel-btn" class="group flex items-center gap-2 px-4 py-2 rounded-full border border-red-400/30 text-red-300/80 hover:bg-red-500/10 hover:border-red-400/50 transition-all duration-300">
+                            <span class="material-symbols-outlined text-lg group-hover:rotate-90 transition-transform">close</span>
+                            <span class="mono-font text-[8px] uppercase tracking-[0.2em]">Cancel</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Modern Stage Indicators -->
+                    <div class="relative px-8 py-6">
+                        <div class="grid grid-cols-4 gap-4" id="processing-stages-grid">
+                            <!-- Stage 1: Transcribing -->
+                            <div id="stage-transcribing" class="stage-item group relative flex flex-col items-center p-4 rounded-xl transition-all duration-500" data-stage="transcribing">
+                                <!-- Connecting Line -->
+                                <div class="absolute top-8 left-1/2 w-full h-px bg-gradient-to-r from-[var(--brass)]/20 to-[var(--brass)]/5 hidden"></div>
+                                <div class="relative w-16 h-16 rounded-2xl flex items-center justify-center mb-3 transition-all duration-500" style="background: rgba(181,164,139,0.05); border: 1px solid rgba(181,164,139,0.1); box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);">
+                                    <span class="material-symbols-outlined text-2xl text-[var(--brass)]/50 stage-icon transition-all duration-300">mic</span>
+                                    <span class="material-symbols-outlined text-2xl text-[var(--obsidian-green)] stage-check hidden" style="color: #22c55e; text-shadow: 0 0 10px rgba(34,197,94,0.5);">check_circle</span>
+                                    <!-- Active Ring -->
+                                    <div class="absolute inset-0 rounded-2xl border-2 border-transparent group-[.active]:border-[var(--brass)] group-[.active]:shadow-[0_0_20px_rgba(181,164,139,0.3)] transition-all duration-500"></div>
+                                </div>
+                                <span class="mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--cream)]/90 font-medium stage-label">Transcribing</span>
+                                <span class="mono-font text-[7px] text-[var(--brass)]/50 mt-1 stage-status">Pending</span>
+                            </div>
+
+                            <!-- Stage 2: AI Analysis -->
+                            <div id="stage-analyzing" class="stage-item group relative flex flex-col items-center p-4 rounded-xl transition-all duration-500" data-stage="analyzing">
+                                <div class="relative w-16 h-16 rounded-2xl flex items-center justify-center mb-3 transition-all duration-500" style="background: rgba(181,164,139,0.05); border: 1px solid rgba(181,164,139,0.1); box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);">
+                                    <span class="material-symbols-outlined text-2xl text-[var(--brass)]/50 stage-icon transition-all duration-300">auto_awesome</span>
+                                    <span class="material-symbols-outlined text-2xl text-[var(--obsidian-green)] stage-check hidden" style="color: #22c55e; text-shadow: 0 0 10px rgba(34,197,94,0.5);">check_circle</span>
+                                    <div class="absolute inset-0 rounded-2xl border-2 border-transparent group-[.active]:border-[var(--brass)] group-[.active]:shadow-[0_0_20px_rgba(181,164,139,0.3)] transition-all duration-500"></div>
+                                </div>
+                                <span class="mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--cream)]/90 font-medium stage-label">AI Analysis</span>
+                                <span class="mono-font text-[7px] text-[var(--brass)]/50 mt-1 stage-status">Pending</span>
+                            </div>
+
+                            <!-- Stage 3: Structuring -->
+                            <div id="stage-structuring" class="stage-item group relative flex flex-col items-center p-4 rounded-xl transition-all duration-500" data-stage="structuring">
+                                <div class="relative w-16 h-16 rounded-2xl flex items-center justify-center mb-3 transition-all duration-500" style="background: rgba(181,164,139,0.05); border: 1px solid rgba(181,164,139,0.1); box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);">
+                                    <span class="material-symbols-outlined text-2xl text-[var(--brass)]/50 stage-icon transition-all duration-300">account_balance</span>
+                                    <span class="material-symbols-outlined text-2xl text-[var(--obsidian-green)] stage-check hidden" style="color: #22c55e; text-shadow: 0 0 10px rgba(34,197,94,0.5);">check_circle</span>
+                                    <div class="absolute inset-0 rounded-2xl border-2 border-transparent group-[.active]:border-[var(--brass)] group-[.active]:shadow-[0_0_20px_rgba(181,164,139,0.3)] transition-all duration-500"></div>
+                                </div>
+                                <span class="mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--cream)]/90 font-medium stage-label">Structuring</span>
+                                <span class="mono-font text-[7px] text-[var(--brass)]/50 mt-1 stage-status">Pending</span>
+                            </div>
+
+                            <!-- Stage 4: Complete -->
+                            <div id="stage-complete" class="stage-item group relative flex flex-col items-center p-4 rounded-xl transition-all duration-500" data-stage="complete">
+                                <div class="relative w-16 h-16 rounded-2xl flex items-center justify-center mb-3 transition-all duration-500" style="background: rgba(181,164,139,0.05); border: 1px solid rgba(181,164,139,0.1); box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);">
+                                    <span class="material-symbols-outlined text-2xl text-[var(--brass)]/50 stage-icon transition-all duration-300">task_alt</span>
+                                    <span class="material-symbols-outlined text-2xl text-[var(--obsidian-green)] stage-check hidden" style="color: #22c55e; text-shadow: 0 0 10px rgba(34,197,94,0.5);">check_circle</span>
+                                    <div class="absolute inset-0 rounded-2xl border-2 border-transparent group-[.active]:border-[var(--brass)] group-[.active]:shadow-[0_0_20px_rgba(181,164,139,0.3)] transition-all duration-500"></div>
+                                </div>
+                                <span class="mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--cream)]/90 font-medium stage-label">Complete</span>
+                                <span class="mono-font text-[7px] text-[var(--brass)]/50 mt-1 stage-status">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Footer -->
+                    <div class="relative px-8 py-4 border-t border-[var(--brass)]/10 bg-[var(--brass)]/5">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-sm text-[var(--brass)] animate-pulse">info</span>
+                            <p id="processing-status-text" class="mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)]/70">Initializing processing pipeline...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Process Confirmation Modal -->
+            <div id="process-confirmation-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center px-4">
+                <div id="process-confirmation-modal-overlay" class="absolute inset-0 bg-black/85 backdrop-blur-md"></div>
+                <div class="relative w-full max-w-lg border border-[var(--brass)]/60 bg-gradient-to-br from-[#0d1f18] to-[#0a1a15] p-8 shadow-2xl" style="box-shadow: 0 0 60px rgba(0, 0, 0, 0.7), 0 0 20px rgba(181, 164, 139, 0.2);">
+                    <div class="flex justify-between items-center mb-4">
+                        <div></div>
+                        <button id="process-confirmation-back-btn" class="mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-60 hover:opacity-100" title="Discard Recording">
+                            <span class="material-symbols-outlined text-sm">delete</span> Discard
+                        </button>
+                    </div>
+                    <div class="flex flex-col items-center text-center">
+                        <span class="material-symbols-outlined text-5xl text-[var(--brass)] mb-4">graphic_eq</span>
+                        <h3 class="display-font text-2xl font-extrabold mb-2">SIGNAL CAPTURED</h3>
+                        <p class="mono-font text-xs opacity-70 mb-8">Do you want to process this transcript with AI?</p>
+
+                        <div class="flex gap-4 w-full">
+                            <button id="process-confirmation-no-btn" class="flex-1 mono-font text-[10px] uppercase tracking-[0.3em] px-6 py-3 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all">
+                                No, Save as Transcript
+                            </button>
+                            <button id="process-confirmation-yes-btn" class="flex-1 mono-font text-[10px] uppercase tracking-[0.3em] px-6 py-3 border border-[var(--brass)]/30 bg-[var(--brass)]/20 hover:bg-[var(--brass)]/30 transition-all">
+                                Yes, Process with AI
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Settings Modal -->
+            <div id="quick-actions-settings-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center px-4">
+                <div id="quick-actions-settings-modal-overlay" class="absolute inset-0 bg-black/85 backdrop-blur-md"></div>
+                <div class="relative w-full max-w-2xl border border-[var(--brass)]/60 bg-gradient-to-br from-[#0d1f18] to-[#0a1a15] p-8 shadow-2xl max-h-[80vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="display-font text-2xl font-extrabold">Customize Quick Actions</h3>
+                            <p class="mono-font text-xs opacity-60 mt-1">Arrange and enable/disable dashboard quick actions</p>
+                        </div>
+                        <button id="quick-actions-settings-close" class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-60 hover:opacity-100">✕</button>
+                    </div>
+
+                    <div id="quick-actions-settings-list" class="space-y-3 mb-6">
+                        <!-- Items will be rendered here by JS -->
+                    </div>
+
+                    <div class="flex gap-3 pt-4 border-t border-[var(--brass)]/20">
+                        <button id="quick-actions-settings-reset" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all">Reset to Default</button>
+                        <button id="quick-actions-settings-save" class="mono-font text-[10px] uppercase tracking-[0.3em] px-6 py-2 border border-[var(--brass)]/30 bg-[var(--brass)]/20 hover:bg-[var(--brass)]/30 transition-all flex-1">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prompt Selection Modal -->
+            <div id="prompt-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-4">
+                <div id="prompt-modal-overlay" class="absolute inset-0 bg-black/85 backdrop-blur-md"></div>
+                <div class="relative w-full max-w-2xl border border-[var(--brass)]/60 bg-gradient-to-br from-[#0d1f18] to-[#0a1a15] p-6 shadow-2xl" style="box-shadow: 0 0 60px rgba(0, 0, 0, 0.7), 0 0 20px rgba(181, 164, 139, 0.2);">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-3">
+                            <button id="prompt-modal-back-btn" class="hidden mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-60 hover:opacity-100" title="Back to AI Decision">
+                                <span class="material-symbols-outlined text-sm">arrow_back</span> Back
+                            </button>
+                            <h3 id="prompt-modal-title" class="display-font text-2xl font-extrabold">Select Action</h3>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="prompt-modal-minimize" class="mono-font text-[12px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-60 hover:opacity-100 px-3 py-1 border border-[var(--brass)]/30 rounded" title="Minimize">−</button>
+                        </div>
+                    </div>
+                    <p id="prompt-modal-description" class="mono-font text-xs opacity-70 mb-6"></p>
+                    <div id="quick-actions" class="grid grid-cols-4 gap-3 mb-6 relative">
+                        <span id="destination-counter-badge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-5 rounded-full bg-[var(--brass)] text-black display-font text-xs font-bold flex items-center justify-center shadow-lg shadow-[var(--brass)]/30">0</span>
+                        <button id="quick-action-prompt" data-action="prompt" class="quick-action-btn p-4 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-2xl text-[var(--brass)]">auto_awesome</span>
+                            <span class="mono-font text-[10px] uppercase tracking-[0.2em]">Quick Prompt</span>
+                        </button>
+                        <button id="quick-action-ideas" data-action="ideas" class="quick-action-btn p-4 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-2xl text-[var(--brass)]">lightbulb</span>
+                            <span class="mono-font text-[10px] uppercase tracking-[0.2em]">Add to Ideas</span>
+                        </button>
+                        <button id="quick-action-todos" data-action="todos" class="quick-action-btn p-4 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-2xl text-[var(--brass)]">check_circle</span>
+                            <span class="mono-font text-[10px] uppercase tracking-[0.2em]">Add to Todos</span>
+                        </button>
+                        <button id="quick-action-project" data-action="project" class="quick-action-btn p-4 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-2xl text-[var(--brass)]">folder</span>
+                            <span class="mono-font text-[10px] uppercase tracking-[0.2em]">Add to Project</span>
+                        </button>
+                    </div>
+                    <div id="prompt-destination-container" class="hidden border border-[var(--brass)]/20 bg-[var(--brass)]/5 p-4 mb-6">
+                        <p id="prompt-destination-label" class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-70 mb-2">Destination Project</p>
+                        <select id="prompt-destination-project-select" class="w-full mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)]">
+                            <option value="">No Project (Save Globally)</option>
+                            <option value="__ai__">AI Create New Project</option>
+                            <option value="__new__">+ New Project (Manual)</option>
+                        </select>
+                        <p id="prompt-destination-hint" class="mono-font text-[10px] opacity-50 mt-2">Pick the project bucket for this action.</p>
+                    </div>
+                    
+                    <!-- Quick Save Toggle -->
+                    <div class="border border-[var(--brass)]/20 bg-[var(--brass)]/5 p-4 mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-lg text-[var(--brass)]">bolt</span>
+                                <p class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-70">Quick Save Mode</p>
+                            </div>
+                            <div class="toggle-switch" id="quick-save-toggle">
+                                <div class="toggle-knob"></div>
+                            </div>
+                        </div>
+                        <p class="mono-font text-[9px] opacity-50 mt-1">Skip AI processing - save directly to destination</p>
+                    </div>
+
+                    <div class="border border-[var(--brass)]/20 bg-[var(--brass)]/5 p-4 mb-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="material-symbols-outlined text-lg text-[var(--brass)]">memory</span>
+                            <p class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-70">LLM Provider</p>
+                        </div>
+                        <div class="flex gap-3 items-center">
+                            <select id="llm-provider-select" class="flex-1 mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)]">
+                                <option value="openrouter" selected>OpenRouter (Cloud)</option>
+                                <option value="ollama">Local Ollama - qwen3.5:2b</option>
+                            </select>
+                            <button id="ollama-toggle-btn" class="mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex items-center gap-2" title="Toggle Ollama Server">
+                                <span class="material-symbols-outlined text-sm">power_settings_circle</span>
+                                <span id="ollama-status-text">Checking...</span>
+                                <span id="ollama-status-dot" class="inline-block w-2 h-2 rounded-full bg-gray-500"></span>
+                            </button>
+                        </div>
+                        <p class="mono-font text-[9px] opacity-50 mt-2">Switch between cloud model routing and your local Ollama runtime.</p>
+                    </div>
+                    
+                    <div id="prompt-options" class="flex flex-col gap-3 max-h-64 overflow-y-auto mt-4"></div>
+                    <div class="flex gap-3 mt-6">
+                        <button id="discard-recording-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-red-500/10 transition-all">Discard</button>
+                        <button id="process-with-prompt-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex-1 relative">
+                            Process
+                            <span id="prompt-counter-badge" class="counter-badge hidden absolute -top-2 -right-2 min-w-[20px] h-5 rounded-full bg-[var(--brass)] text-black display-font text-xs font-bold flex items-center justify-center shadow-lg shadow-[var(--brass)]/30">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Confirmation Modal (Prompts + Destinations) -->
+            <div id="unified-confirmation-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center">
+                <div id="unified-confirmation-overlay" class="absolute inset-0 bg-black/85 backdrop-blur-md"></div>
+                <div class="relative w-full max-w-lg border border-[var(--brass)]/60 bg-gradient-to-br from-[#0d1f18] to-[#0a1a15] p-6 shadow-2xl mx-4">
+                    <h3 class="display-font text-xl font-extrabold mb-2">Confirm Processing</h3>
+                    <p class="mono-font text-xs opacity-70 mb-4">
+                        <span id="unified-total-count">0</span> item(s) selected for parallel processing
+                    </p>
+
+                    <!-- Prompts Section -->
+                    <div id="unified-prompts-section" class="mb-4 hidden">
+                        <h4 class="mono-font text-[9px] uppercase tracking-[0.2em] opacity-70 mb-2 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                            AI Prompts (<span id="unified-prompt-count">0</span>)
+                        </h4>
+                        <div id="unified-prompt-list" class="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Destinations Section -->
+                    <div id="unified-destinations-section" class="mb-4 hidden">
+                        <h4 class="mono-font text-[9px] uppercase tracking-[0.2em] opacity-70 mb-2 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">destination</span>
+                            Destinations (<span id="unified-destination-count">0</span>)
+                        </h4>
+                        <div id="unified-destination-list" class="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button id="unified-cancel-btn" class="flex-1 mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all">Cancel</button>
+                        <button id="unified-process-btn" class="flex-1 mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 bg-[var(--brass)]/20 hover:bg-[var(--brass)]/30 transition-all">Process All</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Destination Confirmation Modal -->
+            <div id="destination-confirmation-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center">
+                <div id="destination-confirmation-overlay" class="absolute inset-0 bg-black/85 backdrop-blur-md"></div>
+                <div class="relative w-full max-w-lg border border-[var(--brass)]/60 bg-gradient-to-br from-[#0d1f18] to-[#0a1a15] p-6 shadow-2xl mx-4">
+                    <h3 class="display-font text-xl font-extrabold mb-2">Confirm Destinations</h3>
+                    <p class="mono-font text-xs opacity-70 mb-4">
+                        <span id="destination-count">0</span> destination(s) selected for processing
+                    </p>
+
+                    <!-- Selected Destinations List -->
+                    <div id="destination-list" class="flex flex-col gap-2 max-h-64 overflow-y-auto mb-6 pr-2">
+                        <!-- Dynamically populated with remove buttons -->
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button id="destination-cancel-btn" class="flex-1 mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all">Cancel</button>
+                        <button id="destination-process-btn" class="flex-1 mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 bg-[var(--brass)]/20 hover:bg-[var(--brass)]/30 transition-all">Process All</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prompt Confirmation Modal -->
+            <div id="prompt-confirmation-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center">
+                <div id="prompt-confirmation-overlay" class="absolute inset-0 bg-black/85 backdrop-blur-md"></div>
+                <div class="relative w-full max-w-lg border border-[var(--brass)]/60 bg-gradient-to-br from-[#0d1f18] to-[#0a1a15] p-6 shadow-2xl mx-4">
+                    <h3 class="display-font text-xl font-extrabold mb-2">Confirm Processing</h3>
+                    <p class="mono-font text-xs opacity-70 mb-4">
+                        <span id="confirm-prompt-count">0</span> prompt(s) selected for parallel processing
+                    </p>
+
+                    <!-- Selected Prompts List -->
+                    <div id="confirm-prompt-list" class="flex flex-col gap-2 max-h-64 overflow-y-auto mb-6 pr-2">
+                        <!-- Dynamically populated with remove buttons -->
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button id="confirm-cancel-btn" class="flex-1 mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all">Cancel</button>
+                        <button id="confirm-process-btn" class="flex-1 mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 bg-[var(--brass)]/20 hover:bg-[var(--brass)]/30 transition-all">Process All</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Capture Mode Selection -->
+            <div class="max-w-5xl mx-auto w-full">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="mono-font text-[10px] uppercase tracking-[0.3em] opacity-50">Quick Actions</h3>
+                    <button id="quick-actions-settings-btn" class="mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-1 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex items-center gap-2" title="Customize Quick Actions">
+                        <span class="material-symbols-outlined text-sm">settings</span> Customize
+                    </button>
+                </div>
+                <div id="quick-actions-container" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 quick-actions-grid">
+                    <!-- Quick actions will be rendered dynamically by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div id="ideas-view" class="hidden flex-1">
+            <div class="h-full flex flex-col w-full">
+                <div class="flex justify-between items-baseline mb-8 px-4 md:px-8 lg:px-12">
+                    <h2 class="display-font text-5xl font-extrabold">IDEAS</h2>
+                    <button id="add-idea-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10">+ Capture New</button>
+                </div>
+                <div id="ideas-list" class="view-content px-4 md:px-8 lg:px-12 mx-4 md:mx-8 lg:mx-12"></div>
+            </div>
+        </div>
+
+        <div id="todos-view" class="hidden flex-1">
+            <div class="h-full flex flex-col w-full">
+                <div class="flex justify-between items-baseline mb-8 px-4 md:px-8 lg:px-12">
+                    <h2 class="display-font text-5xl font-extrabold">TODOS</h2>
+                    <div class="flex items-center gap-4">
+                        <select id="todo-project-filter" class="mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)]">
+                            <option value="">All Projects</option>
+                        </select>
+                        <select id="todo-status-filter" class="mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)]">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                        <button id="add-todo-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10">+ Add Todo</button>
+                    </div>
+                </div>
+                <div id="todos-list" class="view-content px-4 md:px-8 lg:px-12 mx-4 md:mx-8 lg:mx-12"></div>
+            </div>
+        </div>
+
+        <div id="projects-view" class="hidden flex-1">
+            <div class="h-full flex flex-col w-full">
+                <div class="flex justify-between items-baseline mb-8 px-4 md:px-8 lg:px-12">
+                    <h2 class="display-font text-5xl font-extrabold">PROJECTS</h2>
+                    <button id="add-project-nav-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10">+ New Project</button>
+                </div>
+                <div id="projects-list" class="project-grid view-content px-4 md:px-8 lg:px-12 mx-4 md:mx-8 lg:mx-12"></div>
+            </div>
+        </div>
+
+        <div id="transcripts-view" class="hidden flex-1">
+            <div class="h-full flex flex-col w-full">
+                <!-- Batch Action Bar (hidden by default) -->
+                <div id="transcript-batch-action-bar" class="hidden fixed top-0 left-0 right-0 z-[4000] bg-[var(--obsidian-green)]/95 backdrop-blur-md border-b border-[var(--brass)]/30 px-6 py-3 shadow-2xl">
+                    <div class="max-w-7xl mx-auto flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <span class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)]">
+                                <span id="transcript-batch-count">0</span> selected
+                            </span>
+                            <button id="transcript-batch-delete-btn" class="mono-font text-[9px] uppercase tracking-[0.2em] px-4 py-2 border border-red-400/40 text-red-200/80 hover:bg-red-500/15 transition-all flex items-center gap-2" disabled>
+                                <span class="material-symbols-outlined text-sm">delete</span>
+                                <span>Delete Selected</span>
+                            </button>
+                            <button id="transcript-batch-cancel-btn" class="mono-font text-[9px] uppercase tracking-[0.2em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-baseline mb-8 px-4 md:px-8 lg:px-12 mt-16">
+                    <h2 class="display-font text-5xl font-extrabold">TRANSCRIPTS</h2>
+                    <div class="flex items-center gap-4">
+                        <button id="transcript-batch-mode-btn" class="mono-font text-[9px] uppercase tracking-[0.2em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all flex items-center gap-2" title="Select multiple transcripts for batch actions">
+                            <span class="material-symbols-outlined text-sm">checklist</span>
+                            <span>Select Multiple</span>
+                        </button>
+                        <select id="transcript-project-filter" class="mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)]">
+                            <option value="">All Projects</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="transcripts-list" class="view-content px-4 md:px-8 lg:px-12 mx-4 md:mx-8 lg:mx-12"></div>
+            </div>
+        </div>
+
+        <div id="prompts-view" class="hidden flex-1">
+            <div class="w-full">
+                <div class="flex items-center justify-between mb-8 px-4 md:px-8 lg:px-12">
+                    <h2 class="display-font text-5xl font-extrabold">PROMPTS</h2>
+                    <button id="prompts-open-create-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10">+ New Prompt</button>
+                </div>
+                <div id="prompts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4 md:px-8 lg:px-12 mx-4 md:mx-8 lg:mx-12">
+                    <!-- Prompt cards will be injected here -->
+                </div>
+                <div id="prompts-empty-state" class="hidden text-center py-16 px-4 md:px-8 lg:px-12 mx-4 md:mx-8 lg:mx-12">
+                    <div class="material-symbols-outlined text-6xl text-[var(--brass)] opacity-40 mb-4">format_list_bulleted</div>
+                    <p class="mono-font text-sm uppercase tracking-[0.3em] opacity-50">No prompts configured</p>
+                    <p class="text-sm opacity-40 mt-2">Create your first prompt to set up transformation templates</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="attachments-view" class="hidden flex-1">
+            <div class="w-full">
+                <div class="flex items-center justify-between mb-8 px-4 md:px-8 lg:px-12">
+                    <h2 class="display-font text-5xl font-extrabold">ATTACHMENTS</h2>
+                    <button id="add-attachment-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10">+ Add Attachment</button>
+                </div>
+                <div class="flex items-center gap-4 mb-6">
+                    <select id="attachment-project-filter" class="mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)]">
+                        <option value="">All Projects</option>
+                    </select>
+                    <select id="attachment-type-filter" class="mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)]">
+                        <option value="">All Types</option>
+                        <option value="video">Video</option>
+                        <option value="article">Article</option>
+                        <option value="document">Document</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div id="attachments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Attachment cards will be injected here -->
+                </div>
+                <div id="attachments-empty-state" class="hidden text-center py-16">
+                    <div class="material-symbols-outlined text-6xl text-[var(--brass)] opacity-40 mb-4">attachment</div>
+                    <p class="mono-font text-sm uppercase tracking-[0.3em] opacity-50">No attachments yet</p>
+                    <p class="text-sm opacity-40 mt-2">Add links, documents, or references to your collage</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="project-detail-view" class="hidden flex-1">
+            <div class="w-full">
+                <div class="flex items-center justify-between mb-8">
+                    <button id="project-detail-back-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Back to Projects</button>
+                    <div class="flex gap-2">
+                        <button id="project-detail-edit-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">edit</span> Edit Project
+                        </button>
+                        <button id="project-detail-refresh-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Refresh</button>
+                    </div>
+                </div>
+                
+                <!-- Project Header with Edit Capability -->
+                <div class="relative mb-8">
+                    <h2 id="project-detail-title" class="display-font text-5xl font-extrabold mb-2">PROJECT</h2>
+                    <p id="project-detail-description" class="text-lg opacity-70 mb-4"></p>
+                    
+                    <!-- Inline Edit Form (Hidden by default) -->
+                    <div id="project-detail-edit-form" class="hidden border border-[var(--brass)]/30 bg-black/20 p-6 rounded-lg">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">* Project Name</label>
+                                <input id="edit-project-name" type="text" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent" />
+                            </div>
+                            <div>
+                                <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Color</label>
+                                <div id="edit-project-color-picker" class="flex gap-2 flex-wrap">
+                                    <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #6366f1;" data-color="#6366f1"></button>
+                                    <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #8b5cf6;" data-color="#8b5cf6"></button>
+                                    <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #ec4899;" data-color="#ec4899"></button>
+                                    <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #f97316;" data-color="#f97316"></button>
+                                    <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #eab308;" data-color="#eab308"></button>
+                                    <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #22c55e;" data-color="#22c55e"></button>
+                                    <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #06b6d4;" data-color="#06b6d4"></button>
+                                    <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #3b82f6;" data-color="#3b82f6"></button>
+                                </div>
+                                <input type="hidden" id="edit-project-color" value="#6366f1" />
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Description</label>
+                            <textarea id="edit-project-description" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent resize-y min-h-[100px]"></textarea>
+                        </div>
+                        <div class="flex gap-3">
+                            <button id="project-detail-save-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-6 py-2 border border-[var(--brass)]/30 bg-[var(--brass)]/20 hover:bg-[var(--brass)]/30">Save Changes</button>
+                            <button id="project-detail-cancel-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-6 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="project-detail-stats" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"></div>
+                
+                <!-- Tab Navigation with Add Buttons -->
+                <div class="flex items-center gap-3 mb-6 flex-wrap">
+                    <button data-tab="overview" class="project-tab-btn mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Overview</button>
+                    <button data-tab="ideas" class="project-tab-btn mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Ideas</button>
+                    <button id="project-add-idea-btn" class="hidden mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">add</span> Add Idea
+                    </button>
+                    <button data-tab="todos" class="project-tab-btn mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Todos</button>
+                    <button id="project-add-todo-btn" class="hidden mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">add</span> Add Todo
+                    </button>
+                    <button data-tab="sessions" class="project-tab-btn mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Sessions</button>
+                    <button data-tab="results" class="project-tab-btn mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Results</button>
+                    <button data-tab="attachments" class="project-tab-btn mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Attachments</button>
+                    <button id="project-add-attachment-btn" class="hidden mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">add</span> Add Attachment
+                    </button>
+                </div>
+                <div id="project-tab-overview"></div>
+                <div id="project-tab-ideas" class="hidden"></div>
+                <div id="project-tab-todos" class="hidden"></div>
+                <div id="project-tab-sessions" class="hidden"></div>
+                <div id="project-tab-results" class="hidden"></div>
+                <div id="project-tab-attachments" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="display-font text-2xl font-bold">PROJECT ATTACHMENTS</h3>
+                    </div>
+                    <div id="project-links-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Links will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="session-detail-view" class="hidden flex-1">
+            <div class="w-full">
+                <div class="mb-4 flex items-center justify-between">
+                    <button id="session-detail-back-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Back</button>
+                    <div class="flex gap-2">
+                        <button id="assign-session-btn" class="hidden mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Assign to Project</button>
+                        <button id="reprocess-session-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-3 py-2 border border-[var(--brass)]/30">Re-process</button>
+                    </div>
+                </div>
+                <h2 class="display-font text-5xl font-extrabold mb-2">SESSION</h2>
+                <div class="flex items-center justify-between mb-8">
+                    <div id="session-detail-date" class="mono-font text-xs opacity-50"></div>
+                    <div class="mono-font text-[10px] uppercase tracking-[0.2em] opacity-40"><span id="session-detail-word-count">0</span> WORDS</div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="display-font text-2xl mb-3">Summary</h3>
+                        <div id="session-detail-summary" class="text-base opacity-80 leading-relaxed mb-6"></div>
+                        <h3 class="display-font text-2xl mb-3">Key Points</h3>
+                        <div id="session-detail-keypoints" class="space-y-2"></div>
+                        <div class="flex justify-between items-center mt-8 mb-3">
+                            <h3 class="display-font text-2xl">Generated Todos</h3>
+                            <button id="session-add-all-todos" class="mono-font text-[8px] uppercase tracking-widest px-2 py-1 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-xs">add_circle</span> Add All
+                            </button>
+                        </div>
+                        <div id="session-detail-todos" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="display-font text-2xl">Extracted Ideas</h3>
+                            <button id="session-add-all-ideas" class="mono-font text-[8px] uppercase tracking-widest px-2 py-1 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-xs">add_circle</span> Add All
+                            </button>
+                        </div>
+                        <div id="session-detail-ideas" class="space-y-2 mb-8"></div>
+                        <h3 class="display-font text-2xl mb-3">Transcript</h3>
+                        <div id="session-detail-transcript" class="border border-[var(--brass)]/20 p-4 max-h-[460px] overflow-auto whitespace-pre-wrap text-sm opacity-80"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="result-backdrop" style="display:none"></div>
+
+    <!-- Restore Minimized Prompt Button -->
+    <button id="prompt-restore-btn" class="hidden fixed bottom-4 right-4 z-[5000] mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)] text-[var(--cream)] hover:bg-[var(--brass)]/10 transition-all shadow-2xl" title="Restore Prompt Result">
+        <span class="material-symbols-outlined text-sm align-text-bottom mr-2">unfold_more</span>
+        Restore Result
+    </button>
+
+    <!-- Prompt Result View -->
+    <div id="prompt-result-view" class="hidden prompt-result-view">
+        <div id="prompt-result-overlay" class="prompt-result-overlay"></div>
+        <div class="prompt-result-container">
+            <div class="prompt-result-header">
+                <div class="prompt-result-title-info">
+                    <div class="prompt-result-input-badge" id="prompt-result-input-badge">
+                        <span class="material-symbols-outlined text-xs">mic</span>
+                        <span class="badge-text">Voice Recording</span>
+                    </div>
+                    <div class="prompt-result-prompt-name" id="prompt-result-prompt-name">
+                        <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                        <span class="prompt-name-text">Extract Todos</span>
+                    </div>
+                </div>
+                <button id="prompt-result-minimize" class="prompt-result-close mono-font text-[12px] uppercase tracking-[0.3em] px-3 py-1 border border-[var(--brass)]/30 rounded" title="Minimize">−</button>
+            </div>
+            
+            <!-- Dynamic Content Area -->
+            <div class="prompt-result-content">
+                <!-- Summary View (default) -->
+                <div id="prompt-result-summary-container" class="prompt-result-content-container active">
+                    <div class="prompt-result-section-title" id="prompt-result-summary-title">
+                        <span class="material-symbols-outlined text-sm">summarize</span>
+                        <span>Summary</span>
+                    </div>
+                    <div id="prompt-result-summary" class="prompt-result-text-content"></div>
+                </div>
+                
+                <!-- Todos View -->
+                <div id="prompt-result-todos-container" class="prompt-result-content-container">
+                    <div class="prompt-result-section-title">
+                        <span class="material-symbols-outlined text-sm">check_circle</span>
+                        <span>Action Items</span>
+                    </div>
+                    <div id="prompt-result-todos-list" class="prompt-result-todos-list"></div>
+                </div>
+                
+                <!-- Ideas View -->
+                <div id="prompt-result-ideas-container" class="prompt-result-content-container">
+                    <div class="prompt-result-section-title">
+                        <span class="material-symbols-outlined text-sm">lightbulb</span>
+                        <span>Extracted Ideas</span>
+                    </div>
+                    <div id="prompt-result-ideas-list" class="prompt-result-ideas-list"></div>
+                </div>
+                
+                <!-- Key Points View -->
+                <div id="prompt-result-keypoints-container" class="prompt-result-content-container">
+                    <div class="prompt-result-section-title">
+                        <span class="material-symbols-outlined text-sm">key_vertical</span>
+                        <span>Key Points</span>
+                    </div>
+                    <div id="prompt-result-keypoints-list" class="prompt-result-keypoints-list"></div>
+                </div>
+                
+                <!-- Raw Transcript View -->
+                <div id="prompt-result-transcript-container" class="prompt-result-content-container">
+                    <div class="prompt-result-section-title">
+                        <span class="material-symbols-outlined text-sm">transcript</span>
+                        <span>Raw Transcript</span>
+                    </div>
+                    <div id="prompt-result-transcript" class="prompt-result-transcript-content"></div>
+                </div>
+                
+                <!-- Fallback Textarea (for custom prompts) -->
+                <textarea id="prompt-result-textarea" class="prompt-result-textarea hidden" readonly></textarea>
+            </div>
+            
+            <div class="prompt-result-actions">
+                <div class="prompt-transform-actions">
+                    <button class="prompt-transform-btn active" data-transform="summary" title="Show summary">
+                        <span class="material-symbols-outlined text-xs">summarize</span>
+                        <span>Summary</span>
+                    </button>
+                    <button class="prompt-transform-btn" data-transform="todos" title="Show todos">
+                        <span class="material-symbols-outlined text-xs">check_circle</span>
+                        <span>Todos</span>
+                    </button>
+                    <button class="prompt-transform-btn" data-transform="ideas" title="Show ideas">
+                        <span class="material-symbols-outlined text-xs">lightbulb</span>
+                        <span>Ideas</span>
+                    </button>
+                    <button class="prompt-transform-btn" data-transform="keypoints" title="Show key points">
+                        <span class="material-symbols-outlined text-xs">key_vertical</span>
+                        <span>Key Points</span>
+                    </button>
+                    <button class="prompt-transform-btn" data-transform="raw" title="Show raw transcript">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                        <span>Transcript Raw</span>
+                    </button>
+                </div>
+                <div class="prompt-result-project-select-container">
+                    <label class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-70">Add to Project</label>
+                    <select id="prompt-result-project-select" class="w-full mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-[var(--obsidian-green)] mt-2">
+                        <option value="">Select a project...</option>
+                        <option value="__new__">+ New Project</option>
+                    </select>
+                </div>
+                <div class="prompt-main-actions">
+                    <button id="prompt-discard-btn" class="prompt-action-btn prompt-discard-btn">Discard</button>
+                    <button id="prompt-copy-btn" class="prompt-action-btn prompt-copy-btn"><span id="prompt-copy-text">Copy</span></button>
+                    <button id="prompt-save-raw-btn" class="prompt-action-btn prompt-save-raw-btn" style="display: none;"><span class="material-symbols-outlined text-xs align-text-bottom mr-1">save</span>Save as Raw Transcript</button>
+                    <button id="prompt-add-btn" class="prompt-action-btn prompt-add-btn">Add to Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="input-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-4">
+        <div id="input-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-xl border border-[var(--brass)]/40 bg-[var(--obsidian-green)] p-8 shadow-2xl">
+            <p id="input-modal-title" class="display-font text-3xl font-extrabold mb-3">NEW ENTRY</p>
+            <p id="input-modal-subtitle" class="text-xs opacity-60 mb-5"></p>
+            <input id="input-modal-field" class="w-full mono-font text-sm px-4 py-3 border border-[var(--brass)]/40 text-[var(--cream)] bg-transparent mb-4" placeholder="Type here..." />
+            <textarea id="input-modal-textarea" class="hidden w-full mono-font text-sm px-4 py-3 border border-[var(--brass)]/40 text-[var(--cream)] bg-transparent resize-y min-h-[160px]" placeholder="Type here..."></textarea>
+            <div id="input-modal-project-selector" class="hidden"><div id="input-modal-project-cards" class="flex gap-4 overflow-x-auto pb-2"></div></div>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button id="input-modal-cancel" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30">Cancel</button>
+                <button id="input-modal-confirm" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center px-4">
+        <div id="confirm-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-lg border border-[var(--brass)]/70 bg-[var(--obsidian-green)] p-8 shadow-2xl">
+            <p id="confirm-modal-title" class="display-font text-3xl font-extrabold mb-2">Confirm Action</p>
+            <p id="confirm-modal-message" class="text-base opacity-80 mb-4"></p>
+            <p id="confirm-modal-warning" class="text-sm opacity-60 mb-6 hidden"></p>
+            <div class="flex items-center justify-end gap-3">
+                <button id="confirm-modal-cancel" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30">Cancel</button>
+                <button id="confirm-modal-confirm" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-red-400/40 text-red-200">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Project Modal -->
+    <div id="create-project-modal" class="hidden fixed inset-0 z-[120] flex items-center justify-center px-4">
+        <div id="create-project-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-xl border border-[var(--brass)]/40 bg-[var(--obsidian-green)] p-8 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="display-font text-xl font-extrabold">INITIALIZE NEW PROJECT</h3>
+                    <p class="text-xs opacity-60 mt-1 mono-font">Configure storage unit parameters</p>
+                </div>
+                <button id="create-project-modal-close" class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-60 hover:opacity-100">✕</button>
+            </div>
+            
+            <div class="flex flex-col gap-4">
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">* Project Name</label>
+                    <input id="new-project-name" type="text" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent" placeholder="e.g., My Awesome Project" />
+                </div>
+                
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Description (Optional)</label>
+                    <textarea id="new-project-description" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent resize-y min-h-[80px]" placeholder="Project description..."></textarea>
+                </div>
+                
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Color Code (Optional)</label>
+                    <div id="new-project-color-picker" class="flex gap-2 flex-wrap">
+                        <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #6366f1;" data-color="#6366f1"></button>
+                        <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #8b5cf6;" data-color="#8b5cf6"></button>
+                        <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #ec4899;" data-color="#ec4899"></button>
+                        <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #f97316;" data-color="#f97316"></button>
+                        <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #eab308;" data-color="#eab308"></button>
+                        <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #22c55e;" data-color="#22c55e"></button>
+                        <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #06b6d4;" data-color="#06b6d4"></button>
+                        <button class="color-option w-8 h-8 rounded-full border-2 border-transparent hover:border-white transition-all" style="background: #3b82f6;" data-color="#3b82f6"></button>
+                    </div>
+                    <input type="hidden" id="new-project-color" value="#6366f1" />
+                </div>
+                
+                <div class="pt-2 border-t border-[var(--brass)]/20">
+                    <label class="block mono-font text-[8px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-50 mb-1">Reference ID (Auto-Generated)</label>
+                    <div id="new-project-ref-id" class="mono-font text-xs opacity-40">PRJ_REF_XXXX</div>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-8">
+                <button id="create-project-modal-cancel" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 flex-1">Cancel</button>
+                <button id="create-project-modal-confirm" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 flex-1">Initialize Project</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="todo-preview-modal" class="hidden fixed inset-0 z-[72] flex items-center justify-center px-4">
+        <div id="todo-preview-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-2xl border border-[var(--brass)]/60 bg-[var(--obsidian-green)] p-8 shadow-2xl">
+            <p class="display-font text-3xl font-extrabold mb-4">Review Todos</p>
+            <div id="todo-preview-list" class="max-h-80 overflow-y-auto space-y-2 mb-6"></div>
+            <div class="flex items-center justify-end gap-3">
+                <button id="todo-preview-cancel-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30">Cancel</button>
+                <button id="todo-preview-confirm-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30">Save Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prompt Test Preview Modal -->
+    <div id="prompt-test-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-4">
+        <div id="prompt-test-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-3xl border border-[var(--brass)]/40 bg-[var(--obsidian-green)] p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="display-font text-xl font-extrabold">Test Prompt</h3>
+                <button id="prompt-test-modal-close" class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-60 hover:opacity-100">✕</button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Test Input</label>
+                    <textarea id="prompt-test-input" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent resize-y min-h-[200px]" placeholder="Enter sample input to test..."></textarea>
+                    <button id="prompt-test-run-btn" class="mt-3 w-full mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10">Run Test</button>
+                </div>
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Expected Output</label>
+                    <div id="prompt-test-output" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/20 bg-black/20 min-h-[200px] whitespace-pre-wrap"></div>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <button id="prompt-test-cancel-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 flex-1">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Prompt Creation Modal -->
+    <div id="custom-prompt-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-4">
+        <div id="custom-prompt-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-2xl border border-[var(--brass)]/40 bg-[var(--obsidian-green)] p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="display-font text-xl font-extrabold">Create/Edit Prompt</h3>
+                <button id="custom-prompt-modal-close" class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-60 hover:opacity-100">✕</button>
+            </div>
+            
+            <!-- Required Fields -->
+            <div class="flex flex-col gap-4 mb-6">
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">* Prompt Name</label>
+                    <input id="custom-prompt-name" type="text" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent" placeholder="e.g., Voice to Design Prompt" />
+                </div>
+                
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Description</label>
+                    <input id="custom-prompt-description" type="text" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent" placeholder="How this prompt transforms input..." />
+                </div>
+                
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">* Transformation Instruction</label>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button type="button" id="insert-input-placeholder-btn" class="mono-font text-[8px] uppercase tracking-[0.2em] px-2 py-1 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10" title="Insert input placeholder">
+                            <span class="material-symbols-outlined text-xs align-text-bottom mr-1">input</span>{{INPUT}}
+                        </button>
+                    </div>
+                    <textarea id="custom-prompt-instruction" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent resize-y min-h-[120px]" placeholder="Convert this voice transcript into a structured design prompt for an AI assistant..."></textarea>
+                    <p class="mono-font text-[8px] opacity-40 mt-1">Use {{INPUT}} to mark where user input (voice or text) should be inserted</p>
+                </div>
+            </div>
+            
+            <!-- Output Structure (Collapsible) -->
+            <div class="mb-6">
+                <button id="prompt-schema-toggle" class="w-full flex items-center justify-between mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2 py-2 border border-[var(--brass)]/20 hover:bg-[var(--brass)]/5">
+                    <span>Output Structure (Fields)</span>
+                    <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+                </button>
+                <div id="prompt-schema-section" class="hidden flex flex-col gap-4">
+                    <p class="mono-font text-[8px] opacity-40 mb-2">Define custom fields you want the AI to extract (e.g., 'main_goal', 'next_steps', 'user_mood')</p>
+                    <div id="schema-fields-list" class="flex flex-col gap-3">
+                        <!-- Field items will be injected here -->
+                    </div>
+                    <button type="button" id="add-schema-field-btn" class="mt-2 mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-2 border border-dashed border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all text-center w-full">
+                        + Add Custom Field
+                    </button>
+                    <div class="mt-4 pt-4 border-t border-[var(--brass)]/10">
+                        <button id="toggle-advanced-schema-btn" class="mono-font text-[7px] uppercase tracking-[0.1em] opacity-40 hover:opacity-100">Toggle Advanced JSON Mode</button>
+                        <div id="advanced-schema-container" class="hidden mt-3">
+                            <textarea id="custom-prompt-schema" class="w-full mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent font-mono h-32" placeholder='{"type": "object", "properties": {...}}'></textarea>
+                            <button id="validate-schema-btn" class="mt-2 mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-1 border border-[var(--brass)]/30 hover:bg-[var(--brass)]/10">Validate JSON</button>
+                            <div id="schema-validation-result" class="mt-2 mono-font text-[9px] hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Parameters (Collapsible) -->
+            <div class="mb-6">
+                <button id="prompt-params-toggle" class="w-full flex items-center justify-between mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2 py-2 border border-[var(--brass)]/20 hover:bg-[var(--brass)]/5">
+                    <span>AI Parameters (Optional)</span>
+                    <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+                </button>
+                <div id="prompt-params-section" class="hidden flex flex-col gap-4">
+                    <div>
+                        <label class="block mono-font text-[8px] uppercase tracking-[0.2em] opacity-60 mb-2">Temperature: <span id="temperature-value">0.7</span></label>
+                        <input id="custom-prompt-temperature" type="range" min="0" max="2" step="0.1" value="0.7" class="w-full accent-[var(--brass)]" />
+                        <div class="flex justify-between mono-font text-[7px] opacity-40 mt-1">
+                            <span>Precise (0.0)</span>
+                            <span>Creative (2.0)</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block mono-font text-[8px] uppercase tracking-[0.2em] opacity-60 mb-2">Max Tokens</label>
+                        <input id="custom-prompt-max-tokens" type="number" min="100" max="8000" value="2000" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent" />
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Examples (Collapsible) -->
+            <div class="mb-6">
+                <button id="prompt-examples-toggle" class="w-full flex items-center justify-between mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2 py-2 border border-[var(--brass)]/20 hover:bg-[var(--brass)]/5">
+                    <span>Examples (Optional)</span>
+                    <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+                </button>
+                <div id="prompt-examples-section" class="hidden flex flex-col gap-4">
+                    <div id="prompt-examples-list" class="flex flex-col gap-6">
+                        <!-- Example items will be injected here -->
+                    </div>
+                    <button type="button" id="add-prompt-example-btn" class="mt-2 mono-font text-[9px] uppercase tracking-[0.2em] px-3 py-2 border border-dashed border-[var(--brass)]/30 hover:bg-[var(--brass)]/10 transition-all text-center w-full">
+                        + Add Few-Shot Example
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-8">
+                <button id="cancel-custom-prompt-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 flex-1">Cancel</button>
+                <button id="save-custom-prompt-btn" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 flex-1">Save Prompt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prompt Results Modal -->
+    <div id="prompt-results-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-4">
+        <div id="prompt-results-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-4xl border border-[var(--brass)]/40 bg-[var(--obsidian-green)] p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="display-font text-2xl font-extrabold" id="prompt-results-title">Prompt Results</h3>
+                    <p class="mono-font text-[9px] uppercase tracking-[0.2em] opacity-50 mt-1" id="prompt-results-count">0 results</p>
+                </div>
+                <button id="prompt-results-modal-close" class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-60 hover:opacity-100">✕</button>
+            </div>
+            <div id="prompt-results-list" class="space-y-4">
+                <!-- Results will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Attachment Creation Modal -->
+    <div id="attachment-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-4">
+        <div id="attachment-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-xl border border-[var(--brass)]/40 bg-[var(--obsidian-green)] p-8 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="display-font text-xl font-extrabold">Add Attachment</h3>
+                <button id="attachment-modal-close" class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-60 hover:opacity-100">✕</button>
+            </div>
+            
+            <div class="flex flex-col gap-4">
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">* URL / Link</label>
+                    <input id="attachment-url" type="url" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent" placeholder="https://example.com/video, article, document..." />
+                </div>
+                
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Title</label>
+                    <input id="attachment-title" type="text" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent" placeholder="Reference name (optional)" />
+                </div>
+                
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Type</label>
+                    <select id="attachment-type" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent">
+                        <option value="other">Other</option>
+                        <option value="video">Video (YouTube, Vimeo, etc.)</option>
+                        <option value="article">Article / Blog Post</option>
+                        <option value="document">Document / PDF</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Project (Optional)</label>
+                    <select id="attachment-project-select" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent">
+                        <option value="">No Project (Global Attachment)</option>
+                    </select>
+                    <p class="mono-font text-[8px] opacity-40 mt-2">Leave empty for global attachment not tied to any project</p>
+                </div>
+                
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Notes</label>
+                    <textarea id="attachment-notes" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent resize-y min-h-[80px]" placeholder="Additional context or notes..."></textarea>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-8">
+                <button id="attachment-modal-cancel" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 flex-1">Cancel</button>
+                <button id="attachment-modal-confirm" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 flex-1">Add Attachment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Transcript to Session Modal -->
+    <div id="transcript-add-session-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-4">
+        <div id="transcript-add-session-modal-overlay" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-xl border border-[var(--brass)]/40 bg-[var(--obsidian-green)] p-8 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="display-font text-xl font-extrabold">Add to Session</h3>
+                <button id="transcript-add-session-modal-close" class="mono-font text-[10px] uppercase tracking-[0.3em] text-[var(--brass)] opacity-60 hover:opacity-100">✕</button>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Select Project</label>
+                    <select id="transcript-session-project-select" class="w-full mono-font text-sm px-3 py-2 border border-[var(--brass)]/30 text-[var(--cream)] bg-transparent">
+                        <option value="">No Project (Unassigned Session)</option>
+                    </select>
+                    <p class="mono-font text-[8px] opacity-40 mt-2">Choose a project to assign this session to, or leave unassigned</p>
+                </div>
+
+                <div>
+                    <label class="block mono-font text-[9px] uppercase tracking-[0.2em] text-[var(--brass)] opacity-70 mb-2">Transcript Preview</label>
+                    <div id="transcript-session-preview" class="mono-font text-xs px-3 py-2 border border-[var(--brass)]/30 bg-black/20 max-h-32 overflow-y-auto whitespace-pre-wrap opacity-60"></div>
+                </div>
+            </div>
+
+            <div class="flex gap-3 mt-8">
+                <button id="transcript-add-session-modal-cancel" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 flex-1">Cancel</button>
+                <button id="transcript-add-session-modal-confirm" class="mono-font text-[10px] uppercase tracking-[0.3em] px-4 py-2 border border-[var(--brass)]/30 flex-1">Create Session</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End #main-content -->
+
+<!-- Right Side System Log Panel (last child of app-shell) -->
+<button id="log-panel-toggle" class="log-panel-toggle" title="Collapse/Expand Log Panel">◂</button>
+<div id="system-log-panel">
+            <div id="system-log-header">
+                <div class="flex items-center gap-2">
+                    <span class="log-panel-title">SYS_LOG</span>
+                    <span class="log-live-badge">LIVE_LOG</span>
+                </div>
+            </div>
+            <div id="system-log-entries">
+                <!-- Log entries append here, never cleared -->
+            </div>
+            <div id="system-log-footer">
+                <span class="log-footer-label">TIMESTAMP</span>
+                <span id="log-footer-clock" class="log-footer-time">--:--:--.---</span>
+            </div>
+    </div>
+</div>
+
+<!-- Process Terminal (outside app-shell) -->
+<div id="process-terminal" class="hidden">
+    <!-- Header Bar -->
+    <div id="process-terminal-header">
+        <div class="terminal-header-left">
+            <span class="terminal-diamond-icon">◈</span>
+            <span class="terminal-title">PROCESS QUEUE</span>
+            <span id="process-terminal-count" class="terminal-job-counter">[ 0 ACTIVE / 0 TOTAL ]</span>
+        </div>
+        <button id="process-terminal-minimize" class="terminal-collapse-btn" title="Collapse Panel">
+            <span class="material-symbols-outlined">keyboard_arrow_down</span>
+        </button>
+    </div>
+    
+    <!-- Job Tabs Row -->
+    <div id="process-tabs" class="process-tabs">
+        <!-- Job tabs injected by JS -->
+    </div>
+    
+    <!-- Job Detail Area -->
+    <div id="process-detail" class="process-detail">
+        <div class="process-stages-container">
+            <!-- Stage rows injected by JS -->
+        </div>
+        <div class="process-actions">
+            <button id="process-view-result-btn" class="view-result-btn hidden">
+                <span class="material-symbols-outlined">visibility</span>
+                VIEW RESULT <span class="arrow-right">›</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Corner Rivets -->
+    <div class="terminal-rivet rivet-tl"></div>
+    <div class="terminal-rivet rivet-tr"></div>
+    <div class="terminal-rivet rivet-bl"></div>
+    <div class="terminal-rivet rivet-br"></div>
+</div>
+
+<script src="/static/app.js" defer></script>
+</body>
+</html>

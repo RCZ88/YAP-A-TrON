@@ -1,0 +1,15 @@
+{
+  "name": "yap-a-tron-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "electron:start": "electron ."
+  },
+  "dependencies": {
+    "convex": "^1.0.0"
+  },
+  "devDependencies": {
+    "electron": "^37.0.2"
+  }
+}

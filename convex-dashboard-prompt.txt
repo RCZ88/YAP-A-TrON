@@ -1,0 +1,29 @@
+I need to view and edit the source code of my Convex function `session_results:saveSessionResult` in the Convex dashboard, but I only see a "Run function" button - no "Edit" or "View source" option.
+
+What I've already tried:
+1. Created a `convex.json` file in my project root with:
+   ```json
+   {
+     "bundler": {
+       "includeSourcesContent": true
+     }
+   }
+   ```
+2. Deployed the changes with `npx convex deploy`
+3. Refreshed the dashboard at https://dashboard.convex.dev/d/artful-greyhound-566
+
+The source code still isn't visible/editable in the dashboard.
+
+Questions:
+1. Is there a different setting or configuration needed to enable function editing in the Convex dashboard?
+2. Does the `includeSourcesContent` setting work differently than documented?
+3. Are there any project-level settings in the dashboard itself that need to be enabled?
+4. Is there an alternative way to view or modify the function schema for `saveSessionResult`?
+5. Could this be a permissions issue with my project (artful-greyhound-566)?
+
+My goal: I need to verify and potentially modify the function's args schema, specifically the `project_id` field which should be:
+```typescript
+project_id: v.optional(v.union(v.string(), v.number()))
+```
+
+Please provide the exact steps to enable source viewing/editing in the Convex dashboard, or an alternative approach to modify the function schema.

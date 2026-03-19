@@ -1,0 +1,73 @@
+{
+  "prompts": [
+    {
+      "id": "tidy_transcript",
+      "name": "Tidy Transcript",
+      "description": "Convert transcript to clean, readable format",
+      "default": true,
+      "schema": {
+        "main_goal": "Convert this transcript into a clean, well-formatted document",
+        "summary_human": "A tidied version of the original transcript with proper formatting, punctuation, and paragraph structure",
+        "extracted_items": [],
+        "proposed_plan": {},
+        "structured_data": {}
+      }
+    },
+    {
+      "id": "extract_todos",
+      "name": "Extract Todos",
+      "description": "Identify and extract actionable tasks from the transcript",
+      "default": false,
+      "schema": {
+        "main_goal": "Extract all actionable tasks from the conversation",
+        "summary_human": "List of action items that can be completed",
+        "extracted_items": [
+          {"type": "action_item", "text": "Extracted task", "priority": "medium"}
+        ],
+        "proposed_plan": {},
+        "structured_data": {"format": "todo_list"}
+      }
+    },
+    {
+      "id": "extract_ideas",
+      "name": "Extract Ideas",
+      "description": "Capture and store creative ideas from transcript",
+      "default": false,
+      "schema": {
+        "main_goal": "Extract creative thoughts, insights, and ideas from conversation",
+        "summary_human": "List of captured ideas worth preserving",
+        "extracted_items": [
+          {"type": "note", "text": "Captured idea", "priority": "low"}
+        ],
+        "proposed_plan": {},
+        "structured_data": {}
+      }
+    },
+    {
+      "id": "create_summary",
+      "name": "Create Summary",
+      "description": "Generate a concise summary with key points",
+      "default": false,
+      "schema": {
+        "main_goal": "Create a clear, concise summary of what was discussed",
+        "summary_human": "2-5 bullet points covering main topics, followed by detailed notes",
+        "extracted_items": [],
+        "proposed_plan": {},
+        "structured_data": {}
+      }
+    },
+    {
+      "id": "custom",
+      "name": "Custom Prompt",
+      "description": "User-defined custom processing instructions",
+      "default": false,
+      "schema": {
+        "main_goal": "Process this transcript according to the user's custom instructions",
+        "summary_human": "Follow instructions provided by user",
+        "extracted_items": [],
+        "proposed_plan": {},
+        "structured_data": {}
+      }
+    }
+  ]
+}
