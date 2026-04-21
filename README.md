@@ -1,113 +1,232 @@
 # YAP-A-TrON // Scientific Signal Integration Unit
-### Model: Y-A-P Series 01-M // Laboratory Grade Data Capture
 
-YAP-A-TrON is a hardware-inspired workspace designed for the rapid capture and AI-driven structuring of spontaneous neural output (spontaneous ideas, todos, and project notes). It functions as a "Scientific Instrument" for your workflow, converting raw acoustic or manual signals into actionable data.
-
----
-
-## 🛠 CORE SPECIFICATIONS
-
-### 1. Unified Signal Input
-*   **Acoustic Signal Module:** High-fidelity voice recording with local Whisper-based transcription.
-*   **Manual Entry Terminal:** A dedicated "Amber Screen" direct bus for keyboard-only input when acoustic conditions are suboptimal or system policies restrict audio processing.
-*   **Mode Toggle:** Seamless switching between Voice and Manual modes via tactile UI controls.
-
-### 2. Signal Processing & Analysis
-*   **Structured LLM Integration:** Converts raw transcripts into categorized output (Main Goals, Key Points, Actionable Todos, and Extracted Ideas).
-*   **Dynamic Prompting:** Choose from multiple analysis modules (e.g., "Tidy Transcript", "Extract Todos", "Project Summary") to determine how AI handles your captured data.
-*   **Validation Protocol:** A specialized preview workflow for Todos, allowing you to select which extracted items are committed to the permanent record.
-
-### 3. Magnetic Storage Unit
-*   **3D Vertical Cover Flow:** A tactile, hardware-inspired project selector. Browse through project modules in a depth-mapped vertical stack.
-*   **Keyboard Navigation:** Full support for Up/Down arrow keys and ESC/Enter for rapid project switching.
-*   **Active Slot Indicator:** Visual confirmation of the currently "loaded" project on the main dashboard, featuring an amber status light and pulse-feedback on insertion.
-
-### 4. Transcript Management (NEW)
-*   **Expandable Content:** Long transcripts (>500 chars) feature a "Show more/Show less" dropdown to view full content.
-*   **Manual Session Assignment:** Add any transcript to a project's sessions without AI re-processing.
-*   **Project Filtering:** Filter transcripts by assigned project.
-*   **Visual Indicators:** Badges show session existence, project assignment, and word count.
+> A retro-futuristic voice AI workspace desktop application designed for rapid capture and AI-driven structuring of spontaneous ideas, todos, and project notes.
 
 ---
 
-## 🧬 TECHNICAL STACK
-
--   **Backend:** FastAPI (Python 3.12) // SQLite (Local-first storage)
--   **AI Engine:** OpenAI Whisper (Transcription) // Structured LLM via OpenRouter
--   **Frontend:** Vanilla JavaScript (Module Pattern) // Tailwind CSS
--   **Visuals:** 3D CSS Transformations // Retro-futuristic Industrial UI
--   **Shell:** Electron (Desktop Integration)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Electron](https://img.shields.io/badge/Electron-37-47848F?style=flat&logo=electron&logoColor=white)](https://electronjs.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Desktop App](https://img.shields.io/badge/Desktop-App-green?style=flat)](https://github.com/anomalyco/YAP-A-TrON)
 
 ---
 
-## 🚀 INSTALLATION & CALIBRATION
+## Features
 
-### 1. Environment Configuration
-Create a `.env` file in the root directory based on `.env.example`:
+| Feature | Description |
+|---------|-------------|
+| **Voice Recording** | High-fidelity voice capture with local Whisper-based transcription |
+| **Manual Entry Terminal** | "Amber Screen" keyboard input for text-based signal capture |
+| **AI Processing** | Structured LLM integration via OpenRouter or Ollama for converting transcripts into actionable data |
+| **Quick Transcribe Overlay** | Global hotkey-triggered always-on-top microphone for instant voice capture |
+| **3D Project Selector** | Hardware-inspired magnetic storage unit with vertical cover flow |
+| **Transcript Management** | View, filter, copy, and assign transcripts to projects |
+| **Multi-Modal Input** | Seamless toggle between Voice and Manual modes |
+
+---
+
+## Architecture
+
+```mermaid
+graph TB
+    subgraph Client["Electron Desktop Shell"]
+        UI[Vanilla JS Frontend]
+        QT[Quick Transcribe Overlay]
+    end
+    
+    subgraph Backend["FastAPI Backend :8002"]
+        API[API Endpoints]
+        WHISPER[Whisper Transcription]
+        LLM[LLM Processing<br/>OpenRouter/Ollama]
+    end
+    
+    subgraph Data["Data Layer"]
+        SQL[(SQLite<br/>productivity.db)]
+        CVX[Convex Cloud<br/>Optional]
+    end
+    
+    UI -->|HTTP| API
+    QT -->|IPC| UI
+    QT -->|Audio| WHISPER
+    WHISPER --> API
+    API --> LLM
+    API --> SQL
+    API --> CVX
+    
+    style UI fill:#1a1a2e,color:#fff
+    style API fill:#0f3460,color:#fff
+    style QT fill:#16213e,color:#fff
+    style SQL fill:#1b4332,color:#fff
+```
+
+---
+
+## Tech Stack
+
+| Component | Technology |
+|-----------|------------|
+| **Backend** | FastAPI (Python 3.12) |
+| **Database** | SQLite (local-first) + Convex (cloud optional) |
+| **Transcription** | OpenAI Whisper (local) |
+| **LLM Processing** | OpenRouter API / Ollama (local) |
+| **Frontend** | Vanilla JavaScript (Module Pattern) + Tailwind CSS |
+| **Desktop Shell** | Electron 37 |
+| **Testing** | Playwright |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Python 3.12+
+- Node.js 18+
+- FFmpeg (for Whisper audio processing)
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/anomalyco/YAP-A-TrON.git
+cd YAP-A-TrON
+
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate  # Linux/Mac
+.venv\Scripts\activate     # Windows
+
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Install Node dependencies
+npm install
+```
+
+### Configuration
+
+Create a `.env` file in the root directory:
+
 ```env
 OPENROUTER_API_KEY=your_api_key_here
 SQLITE_PATH=./productivity.db
+# Optional: Convex cloud support
+# CONVEX_URL=your_convex_deployment_url
 ```
 
-### 2. Backend Setup
-Ensure you have Python 3.12+ installed.
-```powershell
-# Create and activate virtual environment
-python -m venv .venv
-.\.venv\Scripts\activate
+### Running the Application
 
-# Install dependencies
-pip install -r requirements.txt
-```
-*Note: Whisper transcription requires `ffmpeg` to be installed and available on your system PATH.*
-
-### 3. Frontend / Electron Execution
-Install Node dependencies and start the unit:
 ```bash
-npm install
+# Start the Electron app (includes backend)
 npm run electron:start
 ```
 
-### 4. Electron Terminal Logging
-Electron now emits structured logs for main process lifecycle, backend child process output, renderer console events, and frontend API request metadata.
+The application will:
+1. Launch the FastAPI backend on port 8002
+2. Open the Electron desktop window
+3. Initialize the Quick Transcribe overlay (always-on-top mic button)
 
-Runtime environment variables:
-```bash
-ELECTRON_LOG_LEVEL=info
-ELECTRON_LOG_HTTP=1
-ELECTRON_LOG_VERBOSE_EVENTS=0
+---
+
+## Usage Guide
+
+### Recording Voice Input
+
+1. Click the **Brass Dial** (record button) to start recording
+2. Click again to stop
+3. A modal will appear with processing options
+
+### Quick Transcribe (Global Hotkey)
+
+- **Default shortcut:** `Ctrl+Shift+S`
+- Click the small mic icon in the system tray area to toggle recording
+- Audio is automatically transcribed and copied to clipboard
+
+### Manual Text Entry
+
+1. Toggle to **Manual** mode using the left-side switch
+2. Type into the **Amber Terminal**
+3. Click **Process Input** to analyze
+
+### Project Management
+
+1. Click the **Magnetic Storage** unit to open the project selector
+2. Use arrow keys or click to select a project
+3. The selected project becomes the destination for new captures
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl+Shift+S` | Toggle Quick Transcribe overlay |
+| Arrow Up/Down | Navigate project selector |
+| Enter | Select project |
+| ESC | Close modals |
+
+---
+
+## Project Structure
+
+```
+YAP-A-TrON/
+├── app_api.py              # FastAPI backend
+├── transcriber.py          # Whisper transcription
+├── database.py             # Database abstraction (SQLite/Convex)
+├── requirements.txt        # Python dependencies
+├── package.json           # Node dependencies
+├── electron/
+│   ├── main.js           # Electron main process
+│   ├── preload.js        # Preload script
+│   └── overlay.html      # Quick Transcribe overlay
+├── frontend/
+│   ├── app.js           # Main frontend application
+│   ├── index.html       # HTML entry point
+│   └── system-log-styles.css
+├── convex/               # Convex cloud functions (optional)
+└── tools/               # Utility scripts
 ```
 
-- `ELECTRON_LOG_LEVEL`: `debug`, `info`, `warn`, `error` (default: `info`)
-- `ELECTRON_LOG_HTTP`: `1` to log API request/response metadata, `0` to disable (default: `1`)
-- `ELECTRON_LOG_VERBOSE_EVENTS`: `1` for high-frequency window/loading debug events, `0` for balanced output (default: `0`)
+---
+
+## Development
+
+### Running Tests
+
+```bash
+npx playwright test
+```
+
+### Logging
+
+Electron provides structured logging:
+
+```bash
+ELECTRON_LOG_LEVEL=info ELECTRON_LOG_HTTP=1 npm run electron:start
+```
 
 ---
 
-## 🕹 OPERATION GUIDE
+## License
 
-1.  **Initialize Project:** Click the **Magnetic Storage** unit on the dashboard. Use the arrow keys or levers to select your target project module.
-2.  **Select Mode:** Use the toggle on the left to select **Voice** (Microphone) or **Manual** (Terminal).
-3.  **Capture Signal:**
-    *   In Voice mode, click the large **Brass Dial** to start/stop recording.
-    *   In Manual mode, type into the **Amber Terminal** and click the **Process Input** lever.
-4.  **Process Buffer:** Choose an analysis prompt from the modal to format your data.
-5.  **Commit Data:** Verify the structured results and add them to your persistent storage.
-
-### Transcript Management
-1.  **View Transcripts:** Navigate to the Transcripts tab from the Module dropdown.
-2.  **Filter by Project:** Use the project filter dropdown to show transcripts from a specific project.
-3.  **Expand Content:** Click "Show more" on transcripts with long content to view the full text.
-4.  **Add to Session:** 
-    *   Click "Add to Session" on any transcript without an existing session.
-    *   Select a project from the modal (or leave unassigned).
-    *   Click "Create Session" to create a minimal session entry.
-5.  **Copy Transcript:** Click "Copy" to copy the full transcript text to clipboard.
+MIT License - See [LICENSE](LICENSE) for details.
 
 ---
 
-## 🎨 VISUAL INTERFACE
-The YAP-A-TrON utilizes a proprietary **Obsidian Green & Brass** color palette, optimized for long-duration laboratory usage. Background overlays utilize a "Grain" and "Patent Grid" finish to simulate physical instrument surfaces.
+## Acknowledgments
+
+- OpenAI Whisper for local transcription
+- Electron team for the desktop shell
+- Tailwind CSS for the styling system
 
 ---
-**UNIT STATUS: OPERATIONAL** // **MAINTAIN SIGNAL INTEGRITY**
+
+<div align="center">
+
+**Built with ❤️ using FastAPI + Electron**
+
+[Report Bug](https://github.com/anomalyco/YAP-A-TrON/issues) · [Request Feature](https://github.com/anomalyco/YAP-A-TrON/issues)
+
+</div>
